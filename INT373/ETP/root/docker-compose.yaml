@@ -1,0 +1,26 @@
+services:
+
+    frontend-app:
+      build: ./frontend
+      image: frontend-app:v1
+
+      ports:
+        - 3002:80
+    backend-app:
+      build: ./backend
+      image: backend-app:v1
+
+      ports:
+        - 5000:5000
+    mysql-db:
+      image: mysql:latest
+      container_name: mysql-db-container
+      environment:
+        MYSQL_ROOT_PASSWORD: rootpassword
+
+      ports:
+        - 3307:3306
+
+      
+
+

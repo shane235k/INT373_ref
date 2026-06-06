@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+#type either service or deployment
+kind: Deployment
+
+# metadata
+metadata:
+  name: apache-deployment
+
+spec:
+  # replicas
+  replicas: 3
+
+  # spicific pods that belong to this deployment
+  selector:
+    matchLabels:
+      app: apache
+
+  # template 
+  template:
+    metadata:
+      labels:
+        app: apache
+
+    spec:
+      containers:
+        - name: apache-container         # Container name
+          image: httpd:2.4              # Apache HTTP image
+
+          ports:
+            - containerPort: 80         # port inside container
+          #reousrce allocations 
+          resources:
+            requests:
+              cpu: "150m"               # Minimum CPU requested
+              memory: "128Mi"           # Minimum memory requested
+            limits:
+              cpu: "400m"               # Maximum CPU allowed
+              memory: "256Mi"           # Maximum memory allowed
+
+          # Readiness probe:- this configuration checks if container is ready to serve traffic
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5      # will wait for 5 sec before first check
+            periodSeconds: 10            # it will check every 5 sec
+
+          # Liveness probe:- this configuration checks if container is alive
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10     # will wait for 10 sec before first check
+            periodSeconds: 15           # it will check every 15 sec
+---
+apiVersion: v1
+
+# type either service or deployment
+kind: Service
+
+# Metadata for Service
+metadata:
+  name: apache-service
+
+spec:
+  # it will select pods having label app=apache
+  selector:
+    app: apache
+
+  ports:
+    - protocol: TCP
+      port: 80              # Service port
+      targetPort: 80        # Container port
+      nodePort: 30008       # Fixed external NodePort
+
+  type: NodePort            # Expose service outside cluster
